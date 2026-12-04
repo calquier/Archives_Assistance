@@ -35,7 +35,7 @@ L'interface s'ouvre sur http://127.0.0.1:8770. Cliquez sur « Préparer l'invent
 
 Syntaxe de recherche : `facture orange`, `"lettre de mission"`, `-brouillon`, `rubrique:Missions` (ou `rubrique:"ESPACE PRO/[2] Missions"`), `ext:pdf`, `depuis:2023-01-01`, `jusqua:2024-12-31`.
 
-Ligne de commande : `python -m archiviste scanner | chercher <requête> | doublons | plan | serveur`.
+Ligne de commande : `python -m archiviste scanner | chercher <requête> | doublons | plan | serveur | mcp`.
 
 ## Mise à jour automatique
 
@@ -44,6 +44,28 @@ powershell -ExecutionPolicy Bypass -File scripts\installer-tache.ps1
 ```
 
 Crée une tâche Windows qui met l'index à jour chaque dimanche à 20 h.
+
+## Démarrage automatique
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\installer-demarrage.ps1
+```
+
+Lance le serveur à l'ouverture de session Windows (raccourci « Archiviste » dans le dossier Démarrage), sans fenêtre.
+
+## Intégration à la Console personnelle
+
+La console (artifact Claude) a un module **Archives** : liens directs vers l'Archiviste
+(`http://127.0.0.1:8770/#recherche?q=mots`, `#dossiers`, `#propositions/classement`, `#doublons`) et,
+dans l'app Claude du PC, les chiffres de l'index et une recherche rapide. Ces chiffres passent par un
+serveur MCP local en lecture seule (`python -m archiviste mcp` : outils `etat`, `propositions`,
+`rechercher`, `ouvrir`), à déclarer une fois dans l'app Claude :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\installer-claude.ps1
+```
+
+puis redémarrer l'app Claude.
 
 ## Protections
 

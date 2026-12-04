@@ -1,4 +1,4 @@
-"""Ligne de commande : archiviste scanner | chercher | doublons | plan | serveur"""
+"""Ligne de commande : archiviste scanner | chercher | doublons | plan | serveur | mcp"""
 
 from __future__ import annotations
 
@@ -24,7 +24,13 @@ def main(argv: list[str] | None = None) -> int:
     sous.add_parser("plan", help="Propositions de renommage et de corbeille")
     s = sous.add_parser("serveur", help="Lance l'interface web")
     s.add_argument("--port", type=int, default=8770)
+    sous.add_parser("mcp", help="Serveur MCP local pour la Console personnelle (lancé par l'app Claude)")
     a = p.parse_args(argv)
+
+    if a.commande == "mcp":
+        from .mcp_serveur import main as mcp_main
+
+        return mcp_main()
 
     config = Config.depuis_env()
 

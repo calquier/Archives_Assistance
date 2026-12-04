@@ -400,11 +400,24 @@
     chercher();
   });
 
-  window.addEventListener("hashchange", function(){ var k = (location.hash || "").slice(1); if (k && k !== S.mod && mod(k).id === k) go(k); });
+  /* Liens directs (utilisés par la Console personnelle) : #recherche?q=mots, #propositions/classement, #doublons… */
+  function lien(){
+    var h = decodeURIComponent((location.hash || "").slice(1)), q = null, i = h.indexOf("?");
+    if (i >= 0){ var p = new URLSearchParams(h.slice(i + 1)); q = p.get("q"); h = h.slice(0, i); }
+    var parts = h.split("/"), id = parts[0];
+    if (!id || mod(id).id !== id) return null;
+    if (q != null && id === "recherche"){ S.q = q.trim(); S.resultats = null; }
+    return {id: id, sub: parts[1] || null, q: q};
+  }
+  window.addEventListener("hashchange", function(){
+    var l = lien(); if (!l) return;
+    if (l.id !== S.mod || l.sub) go(l.id, l.sub);
+    if (l.q && l.id === "recherche") chercher();
+  });
 
   /* ---------- Démarrage ---------- */
-  var h = (location.hash || "").slice(1);
-  if (h && mod(h).id === h) S.mod = h;
-  chargerEtat().then(function(){ charger(S.mod); api("/api/propositions/classement").then(function(r){ S.classement = r; render(); }); api("/api/propositions/renommage").then(function(r){ S.renommage = r.propositions; render(); }); api("/api/propositions/corbeille").then(function(r){ S.corbeille = r.propositions; render(); }); });
+  var depart = lien();
+  if (depart){ S.mod = depart.id; if (depart.sub) S.sub[S.mod] = depart.sub; }
+  chargerEtat().then(function(){ charger(S.mod); if (depart && depart.q && depart.id === "recherche") chercher(); api("/api/propositions/classement").then(function(r){ S.classement = r; render(); }); api("/api/propositions/renommage").then(function(r){ S.renommage = r.propositions; render(); }); api("/api/propositions/corbeille").then(function(r){ S.corbeille = r.propositions; render(); }); });
   render();
 })();
